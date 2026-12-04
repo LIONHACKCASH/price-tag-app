@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Ценник</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
@@ -51,6 +54,43 @@
   #snap:disabled { opacity: .6; }
   #snap svg { width: 22px; height: 22px; }
   #clear { width: 56px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--hint); font-size: 20px; }
+  /* ===== Шрифт и стеклянная отделка ===== */
+  body, button, input, select { font-family: 'Montserrat', -apple-system, system-ui, sans-serif; }
+  body { background: transparent; }
+  body::before { content: ""; position: fixed; inset: -20% -20% -20% -20%; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(38% 28% at 12% 58%, rgba(61,124,255,.55), transparent 70%),
+      radial-gradient(34% 26% at 90% 72%, rgba(150,90,255,.42), transparent 70%),
+      radial-gradient(30% 22% at 30% 95%, rgba(0,200,255,.30), transparent 70%),
+      radial-gradient(28% 20% at 95% 40%, rgba(61,124,255,.35), transparent 70%); filter: blur(30px); }
+  body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  .hero { position: relative; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; width: 230px; height: 230px; right: -70px; top: -60px; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(255,255,255,.35), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.25); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .hero::after { content: ""; position: absolute; width: 140px; height: 140px; left: -50px; top: 120px; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(255,255,255,.22), rgba(255,255,255,0)); border: 1px solid rgba(255,255,255,.16); }
+  .hero > * { position: relative; z-index: 1; }
+  .glass { position: relative; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 24px rgba(5,10,40,.25); }
+  .glass::before, .item::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 42%); }
+  .glass small, .glass b { position: relative; }
+  .sum { text-shadow: 0 4px 24px rgba(10,20,80,.35); }
+  .item { position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(255,255,255,.11), rgba(255,255,255,.035)); border: 1px solid rgba(255,255,255,.14);
+    backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 12px 32px rgba(3,8,35,.35); }
+  .item > * { position: relative; }
+  .ico { font-size: 25px; background: linear-gradient(135deg, rgba(255,255,255,.30), rgba(255,255,255,.07)); border: 1px solid rgba(255,255,255,.25);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 14px rgba(5,10,50,.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .meta input.kzt, .step { background: rgba(255,255,255,.10); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+  button.chip { background: linear-gradient(135deg, rgba(120,170,255,.38), rgba(61,124,255,.18)); border: 1px solid rgba(255,255,255,.18); }
+  .empty { background: linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.14); }
+  .bar { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: linear-gradient(180deg, rgba(10,18,48,0), rgba(10,18,48,.75) 40%); }
+  #snap { position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 10px 28px rgba(61,124,255,.5); }
+  #snap::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 52%; background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0)); pointer-events: none; }
+  #clear { background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+  .seg { border: 1px solid rgba(255,255,255,.25); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+  .hero { padding-bottom: 44px; -webkit-mask-image: linear-gradient(180deg, #000 86%, transparent 100%); mask-image: linear-gradient(180deg, #000 86%, transparent 100%); }
+  .name { text-overflow: ellipsis; }
 </style>
 </head>
 <body>
@@ -110,6 +150,32 @@ async function loadRates() {
   render();
 }
 
+// Эмодзи по названию товара (на iPhone это родные «яблочные» эмодзи)
+const ICONS = [
+  [/зубн|шампун|гель|мыло|дезодор|крем|мыл[ао]|кондиционер/, '🧴'], [/стиральн|порошок|капсул|чистящ|средство/, '🧺'],
+  [/туалетн|бумаг|салфет|полотенц/, '🧻'], [/постел|белья|одеял|подушк|простын|наволоч|матрас/, '🛏️'],
+  [/хлеб|батон|булк|лаваш|багет|лепешк|тандыр|самса|круассан/, '🍞'], [/сметан|молок|кефир|айран|йогурт|сливк|ряженк|творог|катык/, '🥛'],
+  [/сыр/, '🧀'], [/масл[оа]|маргарин/, '🧈'], [/яйц/, '🥚'], [/курин|курица|курицы|цыпл|птиц|окорочк|крыл/, '🍗'],
+  [/колбас|сосис|сардел|ветчин|бекон/, '🌭'], [/мяс|говяд|свинин|баранин|фарш|стейк|конин|казы/, '🥩'],
+  [/рыб|лосос|сельд|форел|тунец|креветк|краб/, '🐟'], [/яблок/, '🍎'], [/банан/, '🍌'], [/апельсин|мандарин/, '🍊'], [/лимон/, '🍋'],
+  [/виноград/, '🍇'], [/арбуз/, '🍉'], [/дын[яи]/, '🍈'], [/клубник|земляник/, '🍓'], [/персик|абрикос/, '🍑'], [/груш/, '🍐'],
+  [/помидор|томат/, '🍅'], [/огурц/, '🥒'], [/картоф|картошк/, '🥔'], [/морков/, '🥕'], [/лук\b|лука|репчат/, '🧅'], [/чеснок/, '🧄'],
+  [/перец|перц/, '🌶️'], [/капуст|салат|зелень|укроп|петруш/, '🥬'], [/гриб|шампиньон/, '🍄'], [/кукуруз/, '🌽'],
+  [/рис\b|риса|рисов/, '🍚'], [/макарон|паста|спагет|лапша|вермишел/, '🍝'], [/греч|круп|овсян|хлопья|пшен|мука|мукa/, '🌾'],
+  [/сахар|соль|специ|приправ/, '🧂'], [/мед\b|мёд|варень|джем/, '🍯'], [/чай/, '🍵'], [/кофе/, '☕'], [/сок|нектар|морс/, '🧃'],
+  [/вода|воды|минерал/, '💧'], [/пиво/, '🍺'], [/вино/, '🍷'], [/шоколад|конфет|батончик/, '🍫'], [/торт|пирожн|пирог/, '🍰'],
+  [/печень|вафл|пряник|бисквит|круассан/, '🍪'], [/морожен|пломбир|эскимо/, '🍦'], [/чипс|сухарик|снек/, '🥨'], [/орех|арахис|миндал/, '🥜'],
+  [/пицц/, '🍕'], [/бургер/, '🍔'], [/футболк|кофт|свитер|худи|одежд|рубашк|плать|джинс|штан/, '👕'], [/куртк|пальто|пуховик/, '🧥'],
+  [/кроссов|обув|ботинк|туфл|сапог|тапоч/, '👟'], [/носк|колготк/, '🧦'], [/батаре|аккумул|зарядк|кабел|наушник/, '🔋'], [/лампоч|свет/, '💡'],
+  [/цвет|букет|роз[аы]/, '💐'], [/корм|собак|кошк|питомц/, '🐾'], [/игруш|конструктор|кукл/, '🧸'], [/подгузник|памперс|детск/, '👶'],
+  [/ручк|тетрад|карандаш|блокнот/, '✏️'], [/телефон|смартфон|чехол/, '📱'],
+];
+function iconFor(name) {
+  const n = (name || '').toLowerCase();
+  for (const [re, e] of ICONS) if (re.test(n)) return e;
+  return '🛒';
+}
+
 function render() {
   const c = $('cur').value, s = SYM[c];
   $("rate").textContent = `${(rates[c] * 100).toFixed(1)} ${s}`;
@@ -124,7 +190,7 @@ function render() {
     d.className = 'item';
     const alts = (it.alts || []).filter(v => v !== it.kzt);
     d.innerHTML = `
-      <div class="ico">${esc((it.name.trim()[0] || '?').toUpperCase())}</div>
+      <div class="ico">${iconFor(it.name)}</div>
       <div>
         <input class="name" type="text" value="${esc(it.name)}" data-id="${it.id}" data-f="name">
         <div class="meta">
