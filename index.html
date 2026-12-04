@@ -7,53 +7,83 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-  :root { --bg: var(--tg-theme-bg-color, #fff); --fg: var(--tg-theme-text-color, #111); --hint: var(--tg-theme-hint-color, #888); --btn: var(--tg-theme-button-color, #2481cc); --btnfg: var(--tg-theme-button-text-color, #fff); --card: var(--tg-theme-secondary-bg-color, #f2f2f7); }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 14px; font: 16px/1.35 -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--fg); padding-bottom: 120px; }
-  .row { display: flex; gap: 8px; align-items: center; }
-  select, input[type=text], input[type=number] { font: inherit; padding: 8px; border-radius: 10px; border: 1px solid #8884; background: var(--card); color: var(--fg); }
-  button { font: inherit; border: 0; border-radius: 12px; padding: 14px; background: var(--btn); color: var(--btnfg); width: 100%; font-weight: 600; }
-  button.small { width: auto; padding: 6px 10px; background: transparent; color: var(--hint); font-weight: 400; }
-  .card { background: var(--card); border-radius: 14px; padding: 10px 12px; margin: 10px 0; }
-  .item { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; }
-  .item input[type=text] { width: 100%; }
-  .price { text-align: right; font-weight: 700; }
-  .sub { color: var(--hint); font-size: 13px; }
-  .total { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); padding: 12px 14px 18px; border-top: 1px solid #8883; }
-  .total b { font-size: 24px; }
-  #status { color: var(--hint); font-size: 14px; min-height: 20px; margin: 6px 0; }
-  .qty { width: 60px; }
-  .rate { color: var(--hint); font-size: 12px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  button.chip { width: auto; padding: 6px 12px; border-radius: 16px; background: #8883; color: var(--fg); font-weight: 600; }
+  :root { --navy: #0a1230; --card: #121c45; --line: rgba(255,255,255,.07); --fg: #fff; --hint: #8f9bc4; --blue: #3d7cff; --lime: #d6f56a; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--navy); }
+  body { margin: 0; font: 16px/1.35 -apple-system, "SF Pro Text", system-ui, sans-serif; background: var(--navy); color: var(--fg); padding-bottom: 130px; min-height: 100vh; }
+  .hero { padding: 22px 18px 26px; background:
+      radial-gradient(120% 80% at 85% -10%, rgba(130,170,255,.55) 0%, rgba(61,124,255,0) 60%),
+      linear-gradient(180deg, #3f7fff 0%, #2549c9 48%, var(--navy) 100%); }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .hello { font-size: 20px; font-weight: 500; opacity: .9; }
+  .seg { display: inline-flex; background: rgba(255,255,255,.16); border-radius: 999px; padding: 3px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .seg button { width: auto; border: 0; background: transparent; color: #fff; opacity: .75; font: inherit; font-size: 14px; font-weight: 600; padding: 7px 14px; border-radius: 999px; }
+  .seg button.on { background: #fff; color: #1b3fb0; opacity: 1; }
+  .label { margin-top: 26px; font-size: 15px; opacity: .85; }
+  .sum { font-size: 46px; font-weight: 700; letter-spacing: -1px; line-height: 1.1; margin-top: 2px; }
+  .sum .cs { font-size: 26px; font-weight: 500; opacity: .55; letter-spacing: 0; }
+  .stats { display: flex; gap: 10px; margin-top: 18px; }
+  .glass { flex: 1; padding: 12px 14px; border-radius: 18px; background: linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,.08)); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .glass small { display: block; font-size: 12px; opacity: .75; }
+  .glass b { font-size: 18px; font-weight: 650; }
+  .wrap { padding: 0 14px; }
+  h2 { font-size: 18px; font-weight: 600; margin: 8px 4px 10px; display: flex; justify-content: space-between; align-items: baseline; }
+  h2 span { font-size: 13px; color: var(--hint); font-weight: 400; }
+  #status { color: var(--hint); font-size: 14px; min-height: 18px; margin: 0 4px 10px; }
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px; margin-bottom: 10px; display: grid; grid-template-columns: 44px 1fr auto; gap: 8px 12px; align-items: center; }
+  .ico { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #5b94ff, #2a4fd6); display: grid; place-items: center; font-weight: 700; font-size: 18px; }
+  .item input { font: inherit; color: var(--fg); background: transparent; border: 0; outline: 0; padding: 0; min-width: 0; }
+  .name { width: 100%; font-weight: 600; font-size: 16px; }
+  .meta { display: flex; align-items: center; gap: 6px; color: var(--hint); font-size: 14px; margin-top: 4px; }
+  .meta input.kzt { width: 70px; background: rgba(255,255,255,.07); border-radius: 8px; padding: 4px 8px; color: #fff; font-size: 14px; }
+  .step { display: inline-flex; align-items: center; gap: 2px; background: rgba(255,255,255,.07); border-radius: 999px; }
+  .step button { width: 26px; height: 26px; padding: 0; border: 0; background: transparent; color: #fff; font-size: 17px; line-height: 1; border-radius: 50%; }
+  .step span { min-width: 18px; text-align: center; color: #fff; font-weight: 600; }
+  .right { text-align: right; }
+  .price { font-weight: 700; font-size: 18px; white-space: nowrap; }
+  button.del { border: 0; background: transparent; color: var(--hint); font-size: 22px; padding: 2px 0 0 8px; width: auto; }
+  .chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--hint); font-size: 13px; padding-top: 4px; border-top: 1px solid var(--line); }
+  button.chip { width: auto; border: 0; padding: 6px 12px; border-radius: 999px; background: rgba(61,124,255,.22); color: #cfe0ff; font: inherit; font-weight: 600; font-size: 14px; }
+  .empty { text-align: center; color: var(--hint); padding: 38px 20px; background: var(--card); border: 1px dashed rgba(255,255,255,.14); border-radius: 20px; }
+  .empty .big { font-size: 40px; margin-bottom: 6px; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(10,18,48,0), var(--navy) 35%); display: flex; gap: 10px; }
+  #snap { flex: 1; border: 0; border-radius: 18px; padding: 16px; font: inherit; font-weight: 650; font-size: 17px; color: #fff; background: linear-gradient(135deg, #5b94ff, #2f5be8); box-shadow: 0 8px 24px rgba(61,124,255,.45); display: flex; align-items: center; justify-content: center; gap: 10px; }
+  #snap:disabled { opacity: .6; }
+  #snap svg { width: 22px; height: 22px; }
+  #clear { width: 56px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--hint); font-size: 20px; }
 </style>
 </head>
 <body>
-  <div class="row" style="justify-content:space-between">
-    <div class="row">
-      <span class="sub">Показывать в:</span>
-      <select id="cur"><option value="RUB">₽ рубли</option><option value="KGS">сом (KGS)</option></select>
+  <div class="hero">
+    <div class="top">
+      <div class="hello">Корзина</div>
+      <div class="seg" id="seg"><button data-cur="RUB">₽</button><button data-cur="KGS">сом</button></div>
     </div>
-    <div class="rate" id="rate"></div>
+    <div class="label">Итого</div>
+    <div class="sum" id="sum">0</div>
+    <div class="stats">
+      <div class="glass"><small>В тенге</small><b id="sumKzt">0 ₸</b></div>
+      <div class="glass"><small>За 100 ₸</small><b id="rate">—</b></div>
+      <div class="glass"><small>Товаров</small><b id="count">0</b></div>
+    </div>
+    <select id="cur" hidden><option value="RUB">₽ рубли</option><option value="KGS">сом (KGS)</option></select>
   </div>
 
-  <div style="margin:12px 0">
-    <button id="snap">📷 Сфоткать ценник</button>
+  <div class="wrap">
+    <div id="status"></div>
+    <h2>Покупки <span>можно править прямо здесь</span></h2>
+    <div id="list"></div>
+  </div>
+
+  <div class="bar">
+    <button id="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Сфоткать ценник</button>
+    <button id="clear" title="Очистить">🗑</button>
     <input type="file" id="file" accept="image/*" capture="environment" hidden>
-  </div>
-  <div id="status"></div>
-  <div id="list"></div>
-
-  <div class="total">
-    <div class="row" style="justify-content:space-between">
-      <div><div class="sub">Итого</div><b id="sum">0</b> <span class="sub" id="sumKzt"></span></div>
-      <button class="small" id="clear">Очистить</button>
-    </div>
   </div>
 
 <script>
 const tg = window.Telegram && Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#3f7fff'); tg.setBackgroundColor('#0a1230'); tg.setBottomBarColor('#0a1230'); } catch (e) {} }
 
 const $ = id => document.getElementById(id);
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
@@ -82,27 +112,34 @@ async function loadRates() {
 
 function render() {
   const c = $('cur').value, s = SYM[c];
-  $('rate').textContent = `100 ₸ ≈ ${(rates[c] * 100).toFixed(1)} ${s}`;
+  $("rate").textContent = `${(rates[c] * 100).toFixed(1)} ${s}`;
+  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.cur === c));
   $('list').innerHTML = '';
-  let total = 0, totalKzt = 0;
+  let total = 0, totalKzt = 0, count = 0;
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   cart.forEach(it => {
     const line = it.kzt * it.qty;
-    total += conv(line); totalKzt += line;
+    total += conv(line); totalKzt += line; count += it.qty;
     const d = document.createElement('div');
-    d.className = 'card item';
+    d.className = 'item';
+    const alts = (it.alts || []).filter(v => v !== it.kzt);
     d.innerHTML = `
-      <input type="text" value="${it.name.replace(/"/g, '&quot;')}" data-id="${it.id}" data-f="name">
-      <div class="price">${fmt(conv(line))} ${s}</div>
-      <div class="row">
-        <input type="number" inputmode="decimal" value="${it.kzt}" data-id="${it.id}" data-f="kzt" style="width:100px"> <span class="sub">₸ ×</span>
-        <input type="number" inputmode="numeric" class="qty" value="${it.qty}" min="1" data-id="${it.id}" data-f="qty">
+      <div class="ico">${esc((it.name.trim()[0] || '?').toUpperCase())}</div>
+      <div>
+        <input class="name" type="text" value="${esc(it.name)}" data-id="${it.id}" data-f="name">
+        <div class="meta">
+          <input class="kzt" type="number" inputmode="decimal" value="${it.kzt}" data-id="${it.id}" data-f="kzt"> ₸
+          <div class="step"><button data-q="-1" data-id="${it.id}">−</button><span>${it.qty}</span><button data-q="1" data-id="${it.id}">+</button></div>
+        </div>
       </div>
-      <button class="small" data-del="${it.id}">удалить</button>
-      ${it.alts && it.alts.length ? `<div class="chips" style="grid-column:1/-1"><span class="sub">Другие числа с фото:</span> ${it.alts.filter(v => v !== it.kzt).map(v => `<button class="chip" data-pick="${v}" data-id="${it.id}">${fmt(v)}</button>`).join('')}</div>` : ''}`;
+      <div class="right"><div class="price">${fmt(conv(line))} ${s}</div><button class="del" data-del="${it.id}" aria-label="удалить">×</button></div>
+      ${alts.length ? `<div class="chips">Другие числа с фото: ${alts.map(v => `<button class="chip" data-pick="${v}" data-id="${it.id}">${fmt(v)}</button>`).join('')}</div>` : ''}`;
     $('list').appendChild(d);
   });
-  $('sum').textContent = `${fmt(total)} ${s}`;
-  $('sumKzt').textContent = totalKzt ? `(${fmt(totalKzt)} ₸)` : '';
+  if (!cart.length) $('list').innerHTML = '<div class="empty"><div class="big">🧾</div>Пока пусто.<br>Сфоткай первый ценник.</div>';
+  $('sum').innerHTML = `${fmt(total)}<span class="cs"> ${s}</span>`;
+  $('sumKzt').textContent = `${fmt(totalKzt)} ₸`;
+  $('count').textContent = count;
   store.set('cart', cart);
 }
 
@@ -119,10 +156,12 @@ $('list').addEventListener('click', e => {
     if (it) { it.alts = [...(it.alts || []).filter(v => v != e.target.dataset.pick), it.kzt].filter(Boolean); it.kzt = parseFloat(e.target.dataset.pick); render(); }
     return;
   }
+  if (e.target.dataset.q) { const it = cart.find(x => x.id == e.target.dataset.id); if (it) { it.qty = Math.max(1, it.qty + parseInt(e.target.dataset.q, 10)); render(); } return; }
   const id = e.target.dataset.del; if (!id) return;
   cart = cart.filter(x => x.id != id); render();
 });
 $('cur').addEventListener('change', () => { store.set('cur', $('cur').value); render(); });
+document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => { $('cur').value = b.dataset.cur; $('cur').dispatchEvent(new Event('change')); }));
 $('clear').addEventListener('click', () => { if (confirm('Очистить корзину?')) { cart = []; render(); } });
 $('snap').addEventListener('click', () => $('file').click());
 
