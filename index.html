@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ценник</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+  :root { --bg: var(--tg-theme-bg-color, #fff); --fg: var(--tg-theme-text-color, #111); --hint: var(--tg-theme-hint-color, #888); --btn: var(--tg-theme-button-color, #2481cc); --btnfg: var(--tg-theme-button-text-color, #fff); --card: var(--tg-theme-secondary-bg-color, #f2f2f7); }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 14px; font: 16px/1.35 -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--fg); padding-bottom: 120px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  select, input[type=text], input[type=number] { font: inherit; padding: 8px; border-radius: 10px; border: 1px solid #8884; background: var(--card); color: var(--fg); }
+  button { font: inherit; border: 0; border-radius: 12px; padding: 14px; background: var(--btn); color: var(--btnfg); width: 100%; font-weight: 600; }
+  button.small { width: auto; padding: 6px 10px; background: transparent; color: var(--hint); font-weight: 400; }
+  .card { background: var(--card); border-radius: 14px; padding: 10px 12px; margin: 10px 0; }
+  .item { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; }
+  .item input[type=text] { width: 100%; }
+  .price { text-align: right; font-weight: 700; }
+  .sub { color: var(--hint); font-size: 13px; }
+  .total { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); padding: 12px 14px 18px; border-top: 1px solid #8883; }
+  .total b { font-size: 24px; }
+  #status { color: var(--hint); font-size: 14px; min-height: 20px; margin: 6px 0; }
+  .qty { width: 60px; }
+  .rate { color: var(--hint); font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="row" style="justify-content:space-between">
+    <div class="row">
+      <span class="sub">Показывать в:</span>
+      <select id="cur"><option value="RUB">₽ рубли</option><option value="KGS">сом (KGS)</option></select>
+    </div>
+    <div class="rate" id="rate"></div>
+  </div>
+
+  <div style="margin:12px 0">
+    <button id="snap">📷 Сфоткать ценник</button>
+    <input type="file" id="file" accept="image/*" capture="environment" hidden>
+  </div>
+  <div id="status"></div>
+  <div id="list"></div>
+
+  <div class="total">
+    <div class="row" style="justify-content:space-between">
+      <div><div class="sub">Итого</div><b id="sum">0</b> <span class="sub" id="sumKzt"></span></div>
+      <button class="small" id="clear">Очистить</button>
+    </div>
+  </div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const $ = id => document.getElementById(id);
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
+
+let cart = store.get('cart', []);          // {id, name, kzt, qty}
+let rates = store.get('rates', { RUB: 0.17, KGS: 0.17 }); // запасные значения, обновятся из сети
+$('cur').value = store.get('cur', 'RUB');
+
+const SYM = { RUB: '₽', KGS: 'сом' };
+const fmt = n => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(n);
+const conv = kzt => kzt * rates[$('cur').value];
+
+async function loadRates() {
+  const day = new Date().toDateString();
+  if (store.get('ratesDay') === day) return render();
+  try {
+    const r = await fetch('https://open.er-api.com/v6/latest/KZT');
+    const j = await r.json();
+    if (j.rates && j.rates.RUB && j.rates.KGS) {
+      rates = { RUB: j.rates.RUB, KGS: j.rates.KGS };
+      store.set('rates', rates); store.set('ratesDay', day);
+    }
+  } catch (e) { /* остаёмся на сохранённом курсе */ }
+  render();
+}
+
+function render() {
+  const c = $('cur').value, s = SYM[c];
+  $('rate').textContent = `100 ₸ ≈ ${(rates[c] * 100).toFixed(1)} ${s}`;
+  $('list').innerHTML = '';
+  let total = 0, totalKzt = 0;
+  cart.forEach(it => {
+    const line = it.kzt * it.qty;
+    total += conv(line); totalKzt += line;
+    const d = document.createElement('div');
+    d.className = 'card item';
+    d.innerHTML = `
+      <input type="text" value="${it.name.replace(/"/g, '&quot;')}" data-id="${it.id}" data-f="name">
+      <div class="price">${fmt(conv(line))} ${s}</div>
+      <div class="row">
+        <input type="number" inputmode="decimal" value="${it.kzt}" data-id="${it.id}" data-f="kzt" style="width:100px"> <span class="sub">₸ ×</span>
+        <input type="number" inputmode="numeric" class="qty" value="${it.qty}" min="1" data-id="${it.id}" data-f="qty">
+      </div>
+      <button class="small" data-del="${it.id}">удалить</button>`;
+    $('list').appendChild(d);
+  });
+  $('sum').textContent = `${fmt(total)} ${s}`;
+  $('sumKzt').textContent = totalKzt ? `(${fmt(totalKzt)} ₸)` : '';
+  store.set('cart', cart);
+}
+
+$('list').addEventListener('change', e => {
+  const id = e.target.dataset.id; if (!id) return;
+  const it = cart.find(x => x.id == id); if (!it) return;
+  const f = e.target.dataset.f;
+  it[f] = f === 'name' ? e.target.value : Math.max(f === 'qty' ? 1 : 0, parseFloat(e.target.value) || 0);
+  render();
+});
+$('list').addEventListener('click', e => {
+  const id = e.target.dataset.del; if (!id) return;
+  cart = cart.filter(x => x.id != id); render();
+});
+$('cur').addEventListener('change', () => { store.set('cur', $('cur').value); render(); });
+$('clear').addEventListener('click', () => { if (confirm('Очистить корзину?')) { cart = []; render(); } });
+$('snap').addEventListener('click', () => $('file').click());
+
+// Уменьшаем фото — быстрее распознаётся и не грузит телефон
+function toCanvas(file, maxSide = 1600) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src); res(c);
+    };
+    img.onerror = rej; img.src = URL.createObjectURL(file);
+  });
+}
+
+// Достаём цену и название из результата распознавания
+function parseTag(data) {
+  const words = (data.words || []).filter(w => w.confidence > 40);
+  // Кандидаты на цену: числа 2–7 цифр (с пробелами-разделителями тысяч склеены отдельно ниже)
+  let best = null;
+  for (const w of words) {
+    const t = w.text.replace(/[^\d.,]/g, '').replace(/[.,]$/, '');
+    if (!/^\d{2,7}([.,]\d{1,2})?$/.test(t)) continue;
+    const h = w.bbox.y1 - w.bbox.y0;
+    if (!best || h > best.h) best = { h, val: parseFloat(t.replace(',', '.')), bbox: w.bbox };
+  }
+  // Склеиваем «1 290» → 1290, если рядом (на той же строке) стоит группа из 3 цифр
+  if (best) {
+    const next = words.find(w => /^\d{3}$/.test(w.text) && Math.abs(w.bbox.y0 - best.bbox.y0) < best.h * 0.6 && w.bbox.x0 > best.bbox.x1 && w.bbox.x0 - best.bbox.x1 < best.h);
+    if (next && best.val < 1000) best.val = best.val * 1000 + parseInt(next.text, 10);
+  }
+  // Название: самая длинная строка, где в основном буквы
+  const lines = (data.lines || []).map(l => l.text.trim()).filter(t => (t.match(/[A-Za-zА-Яа-яЁё]/g) || []).length >= 3);
+  lines.sort((a, b) => b.length - a.length);
+  const name = (lines[0] || 'Товар').replace(/[|_\\]/g, '').slice(0, 60);
+  return { name, kzt: best ? best.val : 0 };
+}
+
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  $('snap').disabled = true;
+  $('status').textContent = 'Читаю ценник…';
+  try {
+    const canvas = await toCanvas(f);
+    const { data } = await Tesseract.recognize(canvas, 'rus+eng', {
+      logger: m => { if (m.status === 'recognizing text') $('status').textContent = `Читаю ценник… ${Math.round(m.progress * 100)}%`; }
+    });
+    const t = parseTag(data);
+    cart.unshift({ id: Date.now(), name: t.name, kzt: t.kzt, qty: 1 });
+    render();
+    $('status').textContent = t.kzt ? 'Добавлено. Проверь название и цену — можно поправить.' : 'Цену не нашёл — впиши её вручную.';
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(t.kzt ? 'success' : 'warning');
+  } catch (err) {
+    $('status').textContent = 'Не получилось прочитать: ' + err.message;
+  } finally { $('snap').disabled = false; }
+});
+
+render(); loadRates();
+</script>
+</body>
+</html>
