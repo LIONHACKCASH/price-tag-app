@@ -24,6 +24,8 @@
   #status { color: var(--hint); font-size: 14px; min-height: 20px; margin: 6px 0; }
   .qty { width: 60px; }
   .rate { color: var(--hint); font-size: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.chip { width: auto; padding: 6px 12px; border-radius: 16px; background: #8883; color: var(--fg); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -95,7 +97,8 @@ function render() {
         <input type="number" inputmode="decimal" value="${it.kzt}" data-id="${it.id}" data-f="kzt" style="width:100px"> <span class="sub">₸ ×</span>
         <input type="number" inputmode="numeric" class="qty" value="${it.qty}" min="1" data-id="${it.id}" data-f="qty">
       </div>
-      <button class="small" data-del="${it.id}">удалить</button>`;
+      <button class="small" data-del="${it.id}">удалить</button>
+      ${it.alts && it.alts.length ? `<div class="chips" style="grid-column:1/-1"><span class="sub">Другие числа с фото:</span> ${it.alts.filter(v => v !== it.kzt).map(v => `<button class="chip" data-pick="${v}" data-id="${it.id}">${fmt(v)}</button>`).join('')}</div>` : ''}`;
     $('list').appendChild(d);
   });
   $('sum').textContent = `${fmt(total)} ${s}`;
@@ -111,6 +114,11 @@ $('list').addEventListener('change', e => {
   render();
 });
 $('list').addEventListener('click', e => {
+  if (e.target.dataset.pick) {
+    const it = cart.find(x => x.id == e.target.dataset.id);
+    if (it) { it.alts = [...(it.alts || []).filter(v => v != e.target.dataset.pick), it.kzt].filter(Boolean); it.kzt = parseFloat(e.target.dataset.pick); render(); }
+    return;
+  }
   const id = e.target.dataset.del; if (!id) return;
   cart = cart.filter(x => x.id != id); render();
 });
@@ -133,46 +141,120 @@ function toCanvas(file, maxSide = 1600) {
   });
 }
 
-// Достаём цену и название из результата распознавания
-function parseTag(data) {
-  const words = (data.words || []).filter(w => w.confidence > 40);
-  // Кандидаты на цену: числа 2–7 цифр (с пробелами-разделителями тысяч склеены отдельно ниже)
-  let best = null;
-  for (const w of words) {
-    const t = w.text.replace(/[^\d.,]/g, '').replace(/[.,]$/, '');
-    if (!/^\d{2,7}([.,]\d{1,2})?$/.test(t)) continue;
-    const h = w.bbox.y1 - w.bbox.y0;
-    if (!best || h > best.h) best = { h, val: parseFloat(t.replace(',', '.')), bbox: w.bbox };
+// ---------- Распознавание ----------
+// Автоповорот: ищем угол, при котором строки текста лежат ровнее всего
+function deskew(canvas) {
+  const k = 320 / Math.max(canvas.width, canvas.height);
+  const sw = Math.max(1, Math.round(canvas.width * k)), sh = Math.max(1, Math.round(canvas.height * k));
+  const s = document.createElement('canvas'); s.width = sw; s.height = sh;
+  const sc = s.getContext('2d'); sc.drawImage(canvas, 0, 0, sw, sh);
+  const d = sc.getImageData(0, 0, sw, sh).data, g = new Float32Array(sw * sh);
+  let mean = 0;
+  for (let i = 0; i < g.length; i++) { g[i] = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114; mean += g[i]; }
+  mean /= g.length;
+  // «чернила» — то, что заметно отличается от среднего фона (работает и для тёмного текста, и для светлого)
+  const pts = [];
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) if (Math.abs(g[y * sw + x] - mean) > 60) pts.push(x - sw / 2, y - sh / 2);
+  if (pts.length < 40) return canvas;
+  let bestA = 0, bestS = -1;
+  const diag = Math.ceil(Math.hypot(sw, sh));
+  for (let a = -15; a <= 15; a += 0.5) {
+    const r = a * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r), h = new Float32Array(diag + 2);
+    for (let i = 0; i < pts.length; i += 2) h[Math.round(pts[i + 1] * cs - pts[i] * sn + diag / 2)]++;
+    let sc2 = 0; for (let i = 0; i < h.length; i++) sc2 += h[i] * h[i];
+    if (sc2 > bestS) { bestS = sc2; bestA = a; }
   }
-  // Склеиваем «1 290» → 1290, если рядом (на той же строке) стоит группа из 3 цифр
-  if (best) {
-    const next = words.find(w => /^\d{3}$/.test(w.text) && Math.abs(w.bbox.y0 - best.bbox.y0) < best.h * 0.6 && w.bbox.x0 > best.bbox.x1 && w.bbox.x0 - best.bbox.x1 < best.h);
-    if (next && best.val < 1000) best.val = best.val * 1000 + parseInt(next.text, 10);
-  }
-  // Название: самая длинная строка, где в основном буквы
-  const lines = (data.lines || []).map(l => l.text.trim()).filter(t => (t.match(/[A-Za-zА-Яа-яЁё]/g) || []).length >= 3);
-  lines.sort((a, b) => b.length - a.length);
-  const name = (lines[0] || 'Товар').replace(/[|_\\]/g, '').slice(0, 60);
-  return { name, kzt: best ? best.val : 0 };
+  if (Math.abs(bestA) < 0.5) return canvas;
+  const r = bestA * Math.PI / 180, W = canvas.width, H = canvas.height;
+  const out = document.createElement('canvas');
+  out.width = Math.round(W * Math.abs(Math.cos(r)) + H * Math.abs(Math.sin(r)));
+  out.height = Math.round(H * Math.abs(Math.cos(r)) + W * Math.abs(Math.sin(r)));
+  const oc = out.getContext('2d');
+  oc.fillStyle = '#fff'; oc.fillRect(0, 0, out.width, out.height);
+  oc.translate(out.width / 2, out.height / 2); oc.rotate(-r); oc.drawImage(canvas, -W / 2, -H / 2);
+  return out;
+}
+
+function numFromToken(t) {
+  const m = t.match(/\d[\d.,]*/); if (!m) return null;
+  let s = m[0].replace(/[.,]+$/, '');
+  if (/[.,]\d{3}$/.test(s) && /^\d{1,3}[.,]\d{3}$/.test(s)) s = s.replace(/[.,]/, '');   // 6.650 → 6650
+  s = s.replace(',', '.');
+  const v = parseFloat(s); const ip = String(Math.floor(v));
+  if (!isFinite(v) || ip.length < 2 || ip.length > 7) return null;
+  if ((m[0].match(/\d/g) || []).length > 7) return null; // штрихкоды/артикулы
+  return v;
+}
+
+function candidates(words) {
+  const cur = /^(₸|т|тг|тнг|тенге|kzt|t|r)[.,]?$/i;
+  const out = new Map();
+  const ws = words.filter(w => w.text && w.bbox);
+  ws.forEach((w, i) => {
+    const h = Math.max(1, w.bbox.y1 - w.bbox.y0), cy = (w.bbox.y0 + w.bbox.y1) / 2;
+    const sameLine = o => o !== w && Math.abs((o.bbox.y0 + o.bbox.y1) / 2 - cy) < h * 0.8;
+    const variants = [];
+    const v = numFromToken(w.text);
+    if (v !== null) variants.push({ val: v, x1: w.bbox.x1 });
+    // «6 650»: цифра(ы) + отдельная группа из трёх цифр справа на той же строке
+    if (/^\d{1,3}$/.test(w.text.trim())) {
+      const nx = ws.find(o => sameLine(o) && /^\d{3}$/.test(o.text.trim()) && o.bbox.x0 >= w.bbox.x1 - 2 && o.bbox.x0 - w.bbox.x1 < h * 1.2);
+      if (nx) variants.push({ val: parseInt(w.text, 10) * 1000 + parseInt(nx.text, 10), x1: nx.bbox.x1, glued: true });
+    }
+    variants.forEach(c => {
+      let score = h * (w.confidence > 30 ? 1 : 0.6);
+      if (ws.some(o => sameLine(o) && cur.test(o.text.trim()) && o.bbox.x0 >= c.x1 - h && o.bbox.x0 - c.x1 < h * 3)) score *= 1.8;
+      if (/[₸]|тг|тенге/i.test(w.text)) score *= 1.8;
+      if (c.glued) score *= 1.5;
+      if (c.val < 100) score *= 0.6;
+      const prev = out.get(c.val);
+      if (!prev || prev < score) out.set(c.val, score);
+    });
+  });
+  return [...out.entries()].map(([val, score]) => ({ val, score })).sort((a, b) => b.score - a.score);
+}
+
+function pickName(lines) {
+  const ok = lines.map(l => l.trim()).filter(t => (t.match(/[A-Za-zА-Яа-яЁё]/g) || []).length >= 4 && !/^(₸|тг|артикул|шк|штрих)/i.test(t));
+  ok.sort((a, b) => b.length - a.length);
+  return (ok[0] || 'Товар').replace(/[|_]/g, '').slice(0, 60);
+}
+
+let workers = null;
+async function getWorkers(setStatus) {
+  if (workers) return workers;
+  setStatus('Загружаю модель распознавания (один раз)…');
+  const text = await Tesseract.createWorker('rus+eng');
+  await text.setParameters({ tessedit_pageseg_mode: '11' });
+  const digits = await Tesseract.createWorker('eng');
+  await digits.setParameters({ tessedit_pageseg_mode: '11', tessedit_char_whitelist: '0123456789 .,' });
+  workers = { text, digits }; return workers;
 }
 
 $('file').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
   $('snap').disabled = true;
-  $('status').textContent = 'Читаю ценник…';
+  const setStatus = s => $('status').textContent = s;
   try {
-    const canvas = await toCanvas(f);
-    const { data } = await Tesseract.recognize(canvas, 'rus+eng', {
-      logger: m => { if (m.status === 'recognizing text') $('status').textContent = `Читаю ценник… ${Math.round(m.progress * 100)}%`; }
-    });
-    const t = parseTag(data);
-    cart.unshift({ id: Date.now(), name: t.name, kzt: t.kzt, qty: 1 });
+    setStatus('Готовлю фото…');
+    const canvas = deskew(await toCanvas(f, 1800));
+    const w = await getWorkers(setStatus);
+    setStatus('Читаю текст…');
+    const a = await w.text.recognize(canvas);
+    setStatus('Ищу цену…');
+    const b = await w.digits.recognize(canvas);
+    const words = [...(a.data.words || []), ...(b.data.words || [])];
+    const cands = candidates(words);
+    const name = pickName((a.data.lines || []).map(l => l.text));
+    const best = cands[0] ? cands[0].val : 0;
+    const alts = cands.slice(1, 5).map(c => c.val);
+    cart.unshift({ id: Date.now(), name, kzt: best, qty: 1, alts, raw: (a.data.text || '').slice(0, 300) });
     render();
-    $('status').textContent = t.kzt ? 'Добавлено. Проверь название и цену — можно поправить.' : 'Цену не нашёл — впиши её вручную.';
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(t.kzt ? 'success' : 'warning');
+    setStatus(best ? (alts.length ? 'Добавлено. Если цена не та — выбери другую плашкой.' : 'Добавлено. Проверь название и цену.') : 'Цену не нашёл — впиши её вручную.');
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(best ? 'success' : 'warning');
   } catch (err) {
-    $('status').textContent = 'Не получилось прочитать: ' + err.message;
+    setStatus('Не получилось прочитать: ' + err.message);
   } finally { $('snap').disabled = false; }
 });
 
