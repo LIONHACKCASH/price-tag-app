@@ -91,9 +91,48 @@
   .seg { border: 1px solid rgba(255,255,255,.25); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
   .hero { padding-bottom: 44px; -webkit-mask-image: linear-gradient(180deg, #000 86%, transparent 100%); mask-image: linear-gradient(180deg, #000 86%, transparent 100%); }
   .name { text-overflow: ellipsis; }
+  /* ===== Вкладки и калькулятор валют ===== */
+  [hidden] { display: none !important; }
+  body { padding-bottom: 200px; }
+  .bar { bottom: calc(66px + env(safe-area-inset-bottom)); padding-bottom: 10px; }
+  .nav { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40; display: flex; gap: 6px; padding: 6px; border-radius: 22px;
+    background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 10px 30px rgba(3,8,35,.5); }
+  .nav button { flex: 1; border: 0; background: transparent; color: var(--hint); font: inherit; font-size: 12px; font-weight: 700; padding: 8px 4px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .nav button span { font-size: 20px; line-height: 1; }
+  .nav button.on { color: #fff; background: linear-gradient(135deg, rgba(120,170,255,.45), rgba(61,124,255,.25)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+  #tab-fx { padding-bottom: 20px; }
+  .fxhero { padding: 22px 18px 18px; position: relative; overflow: hidden;
+    background: radial-gradient(120% 90% at 90% -20%, rgba(130,170,255,.5), rgba(61,124,255,0) 60%), linear-gradient(180deg, #3f7fff 0%, #2549c9 60%, rgba(10,18,48,0) 100%); }
+  .pill { width: auto; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.16); color: #fff; font: inherit; font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 999px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .fxamt { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+  .fxamt .fl { font-size: 38px; }
+  .fxamt small { display: block; font-size: 13px; opacity: .8; }
+  .fxamt b { display: block; font-size: 40px; font-weight: 700; letter-spacing: -1px; line-height: 1.1; word-break: break-all; text-shadow: 0 4px 24px rgba(10,20,80,.35); }
+  .fxnote { margin-top: 8px; font-size: 12px; opacity: .7; }
+  .fxpick { margin: 4px 14px 10px; padding: 12px; border-radius: 20px; background: linear-gradient(135deg, rgba(255,255,255,.11), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); display: flex; flex-wrap: wrap; gap: 8px; }
+  .fxpick .cap { width: 100%; color: var(--hint); font-size: 12px; }
+  .fxpick button { width: auto; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.07); color: #cfd8ff; font: inherit; font-size: 13px; font-weight: 700; padding: 7px 11px; border-radius: 999px; }
+  .fxpick button.on { background: linear-gradient(135deg, rgba(120,170,255,.5), rgba(61,124,255,.3)); color: #fff; }
+  .fxlist { padding: 0 14px 320px; }
+  .fxrow { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; color: #fff; font: inherit; margin-bottom: 8px; padding: 10px 14px; border-radius: 18px; border: 1px solid rgba(255,255,255,.14);
+    background: linear-gradient(135deg, rgba(255,255,255,.11), rgba(255,255,255,.035)); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 8px 22px rgba(3,8,35,.3); }
+  .fxrow:active { transform: scale(.985); }
+  .fxrow .fl { font-size: 28px; }
+  .fxrow .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .fxrow .nm b { font-size: 16px; }
+  .fxrow .nm small { color: var(--hint); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fxrow .v { font-size: 20px; font-weight: 700; text-align: right; word-break: break-all; }
+  .pad { position: fixed; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 30; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px; border-radius: 24px;
+    background: linear-gradient(135deg, rgba(20,32,80,.78), rgba(10,18,48,.85)); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 -10px 30px rgba(3,8,35,.5); }
+  .pad button { width: auto; border: 0; height: 46px; border-radius: 14px; font: inherit; font-size: 20px; font-weight: 700; color: #fff; background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
+  .pad button:active { background: rgba(120,170,255,.45); }
+  .pad button.act { color: #9fc0ff; font-size: 17px; }
+  .pad button.w2 { grid-column: span 2; }
 </style>
 </head>
 <body>
+  <div id="tab-cart">
   <div class="hero">
     <div class="top">
       <div class="hello">Корзина</div>
@@ -115,11 +154,34 @@
     <div id="list"></div>
   </div>
 
-  <div class="bar">
+  </div>
+
+  <div class="bar" id="bar">
     <button id="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Сфоткать ценник</button>
     <button id="clear" title="Очистить">🗑</button>
     <input type="file" id="file" accept="image/*" capture="environment" hidden>
   </div>
+
+  <div id="tab-fx" hidden>
+    <div class="fxhero">
+      <div class="top"><div class="hello">Валюты</div><button id="fxEdit" class="pill">⚙ Выбрать</button></div>
+      <div class="fxamt" id="fxAmt"></div>
+      <div class="fxnote" id="fxNote"></div>
+    </div>
+    <div id="fxPick" class="fxpick" hidden></div>
+    <div id="fxList" class="fxlist"></div>
+    <div class="pad" id="pad">
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="⌫" class="act">⌫</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="C" class="act">C</button>
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="000" class="act">000</button>
+      <button data-k="0" class="w2">0</button><button data-k=".">,</button><button data-k="00" class="act">00</button>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button data-tab="cart"><span>🧾</span>Корзина</button>
+    <button data-tab="fx"><span>💱</span>Валюты</button>
+  </nav>
 
 <script>
 const tg = window.Telegram && Telegram.WebApp;
@@ -129,7 +191,10 @@ const $ = id => document.getElementById(id);
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
 
 let cart = store.get('cart', []);          // {id, name, kzt, qty}
-let rates = store.get('rates', { RUB: 0.17, KGS: 0.17 }); // запасные значения, обновятся из сети
+let usd = store.get('usd', { USD: 1, KZT: 500, RUB: 80, KGS: 87, EUR: 0.9, UZS: 12500, GEL: 2.7, AMD: 385, TRY: 40, AED: 3.67, CNY: 7.2, THB: 34, UAH: 41, BYN: 3.3, AZN: 1.7, TJS: 10, GBP: 0.77, PLN: 3.9 });
+let rates = { RUB: 0, KGS: 0 };
+const calcRates = () => { rates = { RUB: usd.RUB / usd.KZT, KGS: usd.KGS / usd.KZT }; };
+calcRates();
 $('cur').value = store.get('cur', 'RUB');
 
 const SYM = { RUB: '₽', KGS: 'сом' };
@@ -138,16 +203,16 @@ const conv = kzt => kzt * rates[$('cur').value];
 
 async function loadRates() {
   const day = new Date().toDateString();
-  if (store.get('ratesDay') === day) return render();
-  try {
-    const r = await fetch('https://open.er-api.com/v6/latest/KZT');
-    const j = await r.json();
-    if (j.rates && j.rates.RUB && j.rates.KGS) {
-      rates = { RUB: j.rates.RUB, KGS: j.rates.KGS };
-      store.set('rates', rates); store.set('ratesDay', day);
-    }
-  } catch (e) { /* остаёмся на сохранённом курсе */ }
-  render();
+  if (store.get('usdDay') !== day) {
+    try {
+      const j = await (await fetch('https://open.er-api.com/v6/latest/USD')).json();
+      if (j.rates && j.rates.KZT && j.rates.RUB && j.rates.KGS) {
+        usd = j.rates; store.set('usd', usd); store.set('usdDay', day);
+        store.set('usdTime', (j.time_last_update_unix || Date.now() / 1000) * 1000);
+      }
+    } catch (e) { /* остаёмся на сохранённых курсах */ }
+  }
+  calcRates(); render(); renderFx();
 }
 
 // Эмодзи по названию товара (на iPhone это родные «яблочные» эмодзи)
@@ -363,7 +428,72 @@ $('file').addEventListener('change', async e => {
   } finally { $('snap').disabled = false; }
 });
 
-render(); loadRates();
+// ---------- Вкладки ----------
+const TABS = ['cart', 'fx'];
+function showTab(t) {
+  TABS.forEach(k => { $('tab-' + k).hidden = k !== t; });
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('bar').hidden = t !== 'cart';
+  store.set('tab', t);
+  if (t === 'fx') renderFx();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+// ---------- Калькулятор валют ----------
+const FX = [['KZT','🇰🇿','Тенге'],['RUB','🇷🇺','Российский рубль'],['KGS','🇰🇬','Киргизский сом'],['USD','🇺🇸','Доллар США'],['EUR','🇪🇺','Евро'],
+  ['UZS','🇺🇿','Узбекский сум'],['GEL','🇬🇪','Грузинский лари'],['AMD','🇦🇲','Армянский драм'],['TRY','🇹🇷','Турецкая лира'],['AED','🇦🇪','Дирхам ОАЭ'],
+  ['CNY','🇨🇳','Китайский юань'],['THB','🇹🇭','Тайский бат'],['UAH','🇺🇦','Гривна'],['BYN','🇧🇾','Белорусский рубль'],['AZN','🇦🇿','Азербайджанский манат'],
+  ['TJS','🇹🇯','Таджикский сомони'],['GBP','🇬🇧','Фунт стерлингов'],['PLN','🇵🇱','Польский злотый']];
+const FXI = Object.fromEntries(FX.map(x => [x[0], x]));
+let fxBase = store.get('fxBase', 'KZT'), fxAmt = store.get('fxAmt', '1000');
+let fxPin = store.get('fxPin', ['KZT', 'RUB', 'KGS', 'USD', 'EUR', 'UZS']);
+const fxConv = (v, f, t) => (usd[f] && usd[t]) ? v / usd[f] * usd[t] : 0;
+const fxFmt = v => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: v >= 100 ? 0 : v >= 1 ? 2 : 4 }).format(v);
+function fxShow() {
+  const [i, f] = fxAmt.split('.');
+  return new Intl.NumberFormat('ru-RU').format(parseInt(i || '0', 10)) + (f !== undefined ? ',' + f : '');
+}
+function renderFx() {
+  const n = parseFloat(fxAmt) || 0, B = FXI[fxBase];
+  $('fxAmt').innerHTML = `<span class="fl">${B[1]}</span><div><small>${B[0]} · ${B[2]}</small><b>${fxShow()}</b></div>`;
+  const t = store.get('usdTime', 0);
+  $('fxNote').textContent = t ? 'Курс на ' + new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + ' · нажми на валюту, чтобы считать от неё' : 'Курс примерный (нет сети) · нажми на валюту, чтобы считать от неё';
+  $('fxList').innerHTML = fxPin.filter(c => c !== fxBase).map(c => `<button class="fxrow" data-c="${c}"><span class="fl">${FXI[c][1]}</span><span class="nm"><b>${c}</b><small>${FXI[c][2]}</small></span><span class="v">${fxFmt(fxConv(n, fxBase, c))}</span></button>`).join('');
+  if (!$('fxPick').hidden) $('fxPick').innerHTML = '<div class="cap">Какие валюты показывать:</div>' + FX.map(x => `<button data-pin="${x[0]}" class="${fxPin.includes(x[0]) || x[0] === fxBase ? 'on' : ''}">${x[1]} ${x[0]}</button>`).join('');
+  store.set('fxBase', fxBase); store.set('fxAmt', fxAmt); store.set('fxPin', fxPin);
+}
+function fxKey(k) {
+  let a = fxAmt;
+  if (k === 'C') a = '0';
+  else if (k === '⌫') a = a.length > 1 ? a.slice(0, -1) : '0';
+  else if (k === '.') { if (!a.includes('.')) a += '.'; }
+  else a = a === '0' ? (k.replace(/^0+/, '') || '0') : a + k;
+  if (a.replace('.', '').length > 12) return;
+  fxAmt = a; renderFx();
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+}
+$('pad').addEventListener('click', e => { if (e.target.dataset.k) fxKey(e.target.dataset.k); });
+$('fxList').addEventListener('click', e => {
+  const r = e.target.closest('.fxrow'); if (!r) return;
+  const c = r.dataset.c, v = fxConv(parseFloat(fxAmt) || 0, fxBase, c);
+  fxAmt = String(v >= 100 ? Math.round(v) : parseFloat(v.toFixed(2)));
+  fxBase = c; renderFx();
+});
+$('fxEdit').addEventListener('click', () => { $('fxPick').hidden = !$('fxPick').hidden; $('fxEdit').textContent = $('fxPick').hidden ? '⚙ Выбрать' : '✓ Готово'; renderFx(); });
+$('fxPick').addEventListener('click', e => {
+  const c = e.target.dataset.pin; if (!c || c === fxBase) return;
+  fxPin = fxPin.includes(c) ? fxPin.filter(x => x !== c) : [...fxPin, c];
+  renderFx();
+});
+document.addEventListener('keydown', e => {
+  if ($('tab-fx').hidden || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (/^[0-9]$/.test(e.key)) fxKey(e.key);
+  else if (e.key === '.' || e.key === ',') fxKey('.');
+  else if (e.key === 'Backspace') fxKey('⌫');
+});
+
+render(); renderFx(); showTab(store.get('tab', 'cart')); loadRates();
 </script>
 </body>
 </html>
